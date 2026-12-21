@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>יתרת שליח — התקנה ושיתוף</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px; color: #111; line-height: 1.65; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 18px; margin-top: 28px; }
+  .bm { display: inline-block; padding: 10px 18px; background: #00b8d4; color: #fff; border-radius: 8px; text-decoration: none; font-weight: 600; cursor: grab; direction: ltr; }
+  textarea { width: 100%; height: 150px; margin-top: 10px; font-family: ui-monospace, monospace; font-size: 12px; border: 1px solid #ccc; border-radius: 8px; padding: 8px; box-sizing: border-box; direction: ltr; text-align: left; }
+  code { background: #f3f3f3; padding: 1px 5px; border-radius: 4px; direction: ltr; unicode-bidi: isolate; }
+  ol, ul { padding-inline-start: 20px; padding-inline-end: 0; }
+  li { margin: 6px 0; }
+  button { padding: 8px 14px; border: 0; border-radius: 8px; background: #111; color: #fff; cursor: pointer; font-size: 13px; }
+  .note { background: #fff8e1; border: 1px solid #ffe082; padding: 12px 14px; border-radius: 8px; margin-top: 16px; }
+  .drag { margin: 12px 0 4px; }
+</style>
+</head>
+<body>
+  <h1>יתרת תשלום של שליח</h1>
+  <p>בודקים <b>יתרת תשלום</b> ו<b>יתרת מזומן</b> לשליח אחד או לכמה שליחים, מתוך Ops. הכלי משתמש בהתחברות שלכם — אותן הרשאות כמו בעמוד השליח. אין התקנה על שרת.</p>
+
+  <h2>התקנה (בערך דקה)</h2>
+  <ol>
+    <li>פותחים את הקובץ הזה ב-<b>Chrome</b>.</li>
+    <li>מציגים את סרגל הסימניות: <code>Cmd + Shift + B</code> (מק) או <code>Ctrl + Shift + B</code> (ווינדוס).</li>
+    <li>גוררים את הכפתור הכחול <b>Courier balances</b> לסרגל הסימניות.
+      <div class="drag"><a class="bm" id="bm" href="#">Courier balances</a></div>
+    </li>
+    <li>אם הגרירה לא נתפסת: לוחצים <b>העתקת הקוד</b>, ואז תפריט Chrome ← סימניות ← מנהל הסימניות ← סימנייה חדשה. שם: <code>Courier balances</code>. מדביקים את הקוד בשדה הכתובת.
+      <p><button id="copy" type="button">העתקת הקוד</button> <span id="copied" style="color:#0a7;font-size:13px"></span></p>
+      <textarea id="code" readonly></textarea>
+    </li>
+  </ol>
+
+  <h2>איך משתמשים</h2>
+  <ol>
+    <li>נכנסים ל-<a href="https://ops.wolt.com">ops.wolt.com</a> ונשארים מחוברים.</li>
+    <li>לוחצים על <b>Courier balances</b> בסרגל הסימניות.</li>
+    <li>מדביקים מזהה שליח אחד או יותר (שורה לכל מזהה, או מופרדים בפסיק). בעמוד של שליח המזהה מתמלא לבד.</li>
+    <li>לוחצים <b>Fetch balances</b>.</li>
+  </ol>
+  <p>התוצאה מציגה יתרת תשלום ויתרת מזומן. כל מזהה מקשר לעמוד של השליח ב-Ops.</p>
+
+  <h2>איך משתפים</h2>
+  <ul>
+    <li>שולחים את קובץ ה-HTML (סלאק, מייל או דרייב). לא מדביקים את הקוד הארוך בצ'אט.</li>
+    <li>מי שמקבל פותח את הקובץ בכרום ועושה את אותם 4 שלבי התקנה.</li>
+    <li>חייבת להיות גישה לעמודי שליחים ב-Ops. הכלי מציג רק יתרות שההתחברות שלהם כבר יכולה לראות.</li>
+  </ul>
+  <div class="note">
+    לפני הפצה לכל המשמרת: לעדכן את <code>#ask-opstools</code>, כי הסימנייה קוראת את סשן ה-Ops של מי שלוחץ עליה בדפדפן שלו.
+  </div>
+
+  <h2>אם זה לא עובד</h2>
+  <ul>
+    <li><b>No opstools token</b> — לא נמצאים בלשונית מחוברת של ops.wolt.com. נכנסים ל-Ops, מתחברים, ולוחצים שוב על הסימנייה.</li>
+    <li><b>No working endpoint</b> — נשארים בעמוד סקירה של שליח, לוחצים Refresh ליד היתרה ב-Ops, ואז <b>Discover API</b> בחלון, ושולחים למי שנתן לכם את הקובץ אחת מהכתובות שנתפסו.</li>
+  </ul>
+
+<script>
+const code = `javascript:(() => { const ID = 'wolt-balance-tool'; const LS_KEY = 'wolt-balance-endpoints-v2'; document.getElementById(ID)?.remove(); const dec = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch { return null; } }; const getTokens = () => { const out = []; for (let i = 0; i < localStorage.length; i++) { const v = localStorage.getItem(localStorage.key(i)) || ''; for (const m of v.matchAll(/eyJ[A-Za-z0-9_-]+\.eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g)) { const p = dec(m[0]); const aud = p && [].concat(p.aud || []); if (aud && aud.includes('opstools')) out.push(m[0]); } } return [...new Set(out)]; }; const urlId = (location.pathname.match(/\/couriers\/(\d+)/) || [])[1] || ''; const panel = document.createElement('div'); panel.id = ID; panel.style.cssText = 'position:fixed;top:16px;right:16px;z-index:2147483647;width:440px;max-height:85vh;overflow:auto;background:#fff;border:1px solid #ddd;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.15);font-family:system-ui,sans-serif;padding:16px;color:#111'; panel.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><strong style="font-size:14px">Courier balances</strong><span id="' + ID + '-close" style="cursor:pointer;font-size:18px;line-height:1;color:#888">&times;</span></div>' + '<label style="font-size:12px;color:#666;display:block;margin-bottom:4px">Courier ID(s) — one per line or comma-separated</label>' + '<textarea id="' + ID + '-ids" rows="4" placeholder="7139883&#10;7139884" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #ccc;border-radius:8px;margin-bottom:8px;font-size:13px;resize:vertical">' + urlId + '</textarea>' + '<button id="' + ID + '-go" style="width:100%;padding:9px;border:0;border-radius:8px;background:#00b8d4;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px">Fetch balances</button>' + '<button id="' + ID + '-disc" style="width:100%;padding:7px;border:1px solid #ccc;border-radius:8px;background:#fff;color:#333;font-size:12px;cursor:pointer;margin-bottom:10px">Discover API (click Refresh in Ops, then here)</button>' + '<div id="' + ID + '-out" style="font-size:13px"></div>'; document.body.appendChild(panel); const out = panel.querySelector('#' + ID + '-out'); const idsIn = panel.querySelector('#' + ID + '-ids'); panel.querySelector('#' + ID + '-close').onclick = () => panel.remove(); const sym = { ILS: '\u20aa', EUR: '\u20ac', USD: '$', GBP: '\u00a3', PLN: 'z\u0142', SEK: 'kr', NOK: 'kr', DKK: 'kr', CZK: 'K\u010d', HUF: 'Ft', RON: 'lei', }; const fmtMoney = (val, cur) => { if (val == null || val === '') return '\u2014'; let n = Number(val); if (Number.isNaN(n)) return String(val); if (Number.isInteger(n) && Math.abs(n) >= 100) n /= 100; const c = (cur || '').toUpperCase(); const s = sym[c] || (c ? c + ' ' : ''); return (n < 0 ? '-' : '') + s + Math.abs(n).toFixed(2); }; const pick = (obj, ...keys) => { for (const k of keys) { const v = obj && obj[k]; if (v != null && v !== '') return v; } return null; }; const parseBal = (d) => { if (d == null) return { amount: null, currency: null }; if (typeof d === 'number' || typeof d === 'string') return { amount: d, currency: null }; const amount = pick( d, 'amount', 'balance', 'value', 'remainingAmount', 'paymentBalance', 'cashBalance', 'currentBalance', 'payment_balance', 'cash_balance' ); const currency = pick(d, 'currency', 'currencyCode', 'code'); return { amount, currency }; }; const fetchJson = async (url, tok, sameOrigin = false) => { const headers = { Accept: 'application/json' }; if (tok) headers.Authorization = 'Bearer ' + tok; const r = await fetch(url, { headers, credentials: sameOrigin ? 'include' : 'omit', }); const txt = await r.text(); let data = null; try { data = txt ? JSON.parse(txt) : null; } catch { data = null; } return { ok: r.ok, status: r.status, data, txt }; }; const defaultHosts = [ 'https://fintech-courier-service.wolt.com', 'https://courier-statistics-api.wolt.com', 'https://e-wallet-service.wolt.com', ]; const paymentPaths = (cid) => [ '/opstools/courier/' + cid + '/finance/payment-balance', '/opstools/courier/' + cid + '/finance/balance', '/opstools/courier/' + cid + '/paymentBalance', '/opstools/courier/' + cid + '/payment-balance', '/opstools/courier/' + cid + '/payment', '/opstools/courier/' + cid + '/balance', '/opstools/courier/' + cid + '/balances', '/opstools/courier/balance/courier/' + cid + '/payment-balance', '/opstools/courier/payment/courier/' + cid + '/balance', ]; const cashPaths = (cid) => [ '/opstools/courier/' + cid + '/finance/cash-balance', '/opstools/courier/' + cid + '/cashBalance', '/opstools/courier/' + cid + '/cash-balance', '/opstools/courier/' + cid + '/cash', '/opstools/courier/balance/courier/' + cid + '/cash-balance', '/opstools/courier/cash/courier/' + cid + '/cash-balance', ]; const loadSaved = () => { try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch { return {}; } }; const saveHit = (kind, host, path) => { const cfg = loadSaved(); cfg[kind] = { host, path: path.replace(/\d+/g, '{id}') }; localStorage.setItem(LS_KEY, JSON.stringify(cfg)); }; const tryPaths = async (paths, hosts, tokens, label) => { const saved = loadSaved()[label]; const orderedHosts = saved?.host ? [saved.host, ...hosts.filter((h) => h !== saved.host)] : hosts; const orderedPaths = saved?.path ? [saved.path.replace('{id}', paths[0].match(/\d+/)?.[0] || ''), ...paths.filter((p) => !p.includes(saved.path.split('/').slice(-1)[0]))] : paths; for (const tok of tokens.length ? tokens : [null]) { for (const host of orderedHosts) { for (const path of orderedPaths) { const res = await fetchJson(host + path, tok); if (res.ok && res.data && !res.data.message?.includes('static resource')) { saveHit(label, host, path); return { res, host, path }; } } } } for (const tok of tokens.length ? tokens : [null]) { for (const path of paths) { const res = await fetchJson(path, tok, true); if (res.ok && res.data && !res.data.message?.includes('static resource')) { saveHit(label, location.origin, path); return { res, host: location.origin, path }; } } } return null; }; const getBalances = async (cid, tokens) => { const result = { payment: '\u2014', cash: '\u2014', err: '' }; const payTry = await tryPaths(paymentPaths(cid), defaultHosts, tokens, 'payment'); if (payTry) { const pay = parseBal(payTry.res.data); result.payment = fmtMoney(pay.amount, pay.currency || payTry.res.data.currency); } else { result.err = 'Payment: no working endpoint found'; } const cashTry = await tryPaths(cashPaths(cid), defaultHosts, tokens, 'cash'); if (cashTry) { const cash = parseBal(cashTry.res.data); result.cash = fmtMoney(cash.amount, cash.currency || cashTry.res.data.currency); } else if (!result.err) { result.err = 'Cash: no working endpoint found'; } return result; }; const run = async () => { const raw = idsIn.value.trim(); if (!raw) { out.innerHTML = '<span style="color:#c00">Enter at least one courier ID.</span>'; return; } const tokens = getTokens(); if (!tokens.length) { out.innerHTML = '<span style="color:#c00">No opstools token found. Open ops.wolt.com while logged in.</span>'; return; } const ids = [...new Set(raw.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean))]; out.innerHTML = '<div style="color:#666">Loading ' + ids.length + ' courier(s)…</div>'; const rows = []; for (const cid of ids) { try { rows.push({ cid, ...(await getBalances(cid, tokens)) }); } catch (e) { rows.push({ cid, payment: '\u2014', cash: '\u2014', err: e.message }); } } let html = '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="border:1px solid #ddd;padding:6px;text-align:left;background:#f7f7f7">Courier</th><th style="border:1px solid #ddd;padding:6px;text-align:left;background:#f7f7f7">Payment balance</th><th style="border:1px solid #ddd;padding:6px;text-align:left;background:#f7f7f7">Cash balance</th></tr></thead><tbody>'; for (const r of rows) { const link = 'https://ops.wolt.com/couriers/' + r.cid + '/overview'; const err = r.err ? '<div style="color:#c00;font-size:11px">' + r.err + '</div>' : ''; html += '<tr><td style="border:1px solid #ddd;padding:6px"><a href="' + link + '" target="_blank" rel="noopener" style="color:#007a8a">' + r.cid + '</a>' + err + '</td><td style="border:1px solid #ddd;padding:6px;font-weight:600">' + r.payment + '</td><td style="border:1px solid #ddd;padding:6px">' + r.cash + '</td></tr>'; } html += '</tbody></table><div style="color:#999;font-size:11px;margin-top:8px">' + ids.length + ' courier(s)</div>'; out.innerHTML = html; }; const captured = []; const origFetch = window.fetch; window.fetch = async function (...args) { const res = await origFetch.apply(this, args); try { const url = typeof args[0] === 'string' ? args[0] : args[0]?.url || ''; if (/courier/i.test(url) && /balance|payment|cash|finance|wallet/i.test(url)) { captured.unshift(url); captured.splice(10); } } catch {} return res; }; panel.querySelector('#' + ID + '-disc').onclick = () => { if (!captured.length) { out.innerHTML = '<div style="color:#666">1. Stay on a courier overview in Ops<br>2. Click <b>Refresh</b> next to Payment balance or Cash balance<br>3. Click <b>Discover API</b> again</div>'; return; } out.innerHTML = '<div style="font-size:12px"><b>Captured URLs:</b><ol style="margin:8px 0;padding-left:18px">' + captured .slice(0, 5) .map((u) => '<li style="word-break:break-all">' + u + '</li>') .join('') + '</ol><div style="color:#666">Copy one of these and send it to me if Fetch still fails.</div></div>'; }; panel.querySelector('#' + ID + '-go').onclick = run; idsIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) run(); });})();`;
+
+document.getElementById('bm').href = code;
+document.getElementById('code').value = code;
+document.getElementById('copy').onclick = async () => {
+  await navigator.clipboard.writeText(code);
+  document.getElementById('copied').textContent = 'הועתק!';
+  setTimeout(() => document.getElementById('copied').textContent = '', 1500);
+};
+</script>
+</body>
+</html>
